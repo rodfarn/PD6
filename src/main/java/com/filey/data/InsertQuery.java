@@ -1,10 +1,12 @@
 package com.filey.data;
 
 import com.filey.domain.Editorial;
+import com.filey.domain.Pago;
 import com.filey.domain.Reserva;
 import com.filey.domain.Stand;
 import com.filey.exception.DataAccessException;
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
@@ -67,13 +69,30 @@ public class InsertQuery {
             consulta.setInt(1, id);
             consulta.setString(2, reserva.getStand().getIdentificador());
             consulta.setInt(3, reserva.getEditorial().getId());
-            consulta.setDate(4, java.sql.Date.valueOf(reserva.getFechaReserva()));
-            consulta.setDate(5, java.sql.Date.valueOf(reserva.getFechaVencimiento()));
-            consulta.setDate(6, java.sql.Date.valueOf(reserva.getFechaLimiteProntoPago()));
-            consulta.setDate(7, java.sql.Date.valueOf(reserva.getFechaLimiteLiquidacion()));
+            consulta.setDate(4, Date.valueOf(reserva.getFechaReserva()));
+            consulta.setDate(5, Date.valueOf(reserva.getFechaVencimiento()));
+            consulta.setDate(6, Date.valueOf(reserva.getFechaLimiteProntoPago()));
+            consulta.setDate(7, Date.valueOf(reserva.getFechaLimiteLiquidacion()));
             consulta.executeUpdate();
         } catch (SQLException error) {
             throw new DataAccessException("No se pudo insertar la reserva.", error);
+        }
+    }
+
+    public void insertarPago(int id, Pago pago) {
+        if (id <= 0 || pago == null || pago.getReservaId() <= 0) {
+            throw new IllegalArgumentException("El identificador, la reserva y el pago son obligatorios.");
+        }
+
+        String sql = "INSERT INTO PAGO (id, reserva_id, importe, fecha) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement consulta = conexion.prepareStatement(sql)) {
+            consulta.setInt(1, id);
+            consulta.setInt(2, pago.getReservaId());
+            consulta.setBigDecimal(3, pago.getImporte());
+            consulta.setDate(4, Date.valueOf(pago.getFecha()));
+            consulta.executeUpdate();
+        } catch (SQLException error) {
+            throw new DataAccessException("No se pudo insertar el pago.", error);
         }
     }
 }

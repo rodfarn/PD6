@@ -1,14 +1,16 @@
 package com.filey.ui;
 
+import com.filey.controller.ControladorCRUD;
 import com.filey.domain.Editorial;
 import com.filey.domain.EstadoStand;
+import com.filey.domain.Pago;
 import com.filey.domain.Reserva;
 import com.filey.domain.Stand;
-import com.filey.controller.ControladorCRUD;
 import com.filey.notification.Notificacion;
 import com.filey.service.SistemaFiley;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Scanner;
@@ -44,34 +46,56 @@ public class Consola {
         System.out.println("5. Bloquear stand");
         System.out.println("6. Desbloquear stand");
         System.out.println("7. Transferir bloqueado a reserva");
-        System.out.println("8. Registrar pago");
+        System.out.println("8. Registrar pago a una reserva (base de datos)");
         System.out.println("9. Revisar notificaciones");
-        System.out.println("10. Administrar stands, editoriales y reservas");
+        System.out.println("10. Administrar stands, editoriales, reservas y pagos");
         System.out.println("0. Salir");
         System.out.print("Seleccione una opción: ");
     }
 
     private boolean ejecutar(String opcion) {
         switch (opcion) {
-            case "1": configurar(); break;
-            case "2": registrarStand(); break;
-            case "3": mostrarStands(); break;
-            case "4": reservar(false); break;
-            case "5": sistema.bloquear(leerTexto("Identificador del stand: ")); break;
-            case "6": sistema.desbloquear(leerTexto("Identificador del stand: ")); break;
-            case "7": reservar(true); break;
-            case "8": registrarPago(); break;
-            case "9": mostrarNotificaciones(); break;
-            case "10": menuCrud(); break;
-            case "0": return false;
-            default: System.out.println("Opción no válida.");
+            case "1":
+                configurar();
+                break;
+            case "2":
+                registrarStand();
+                break;
+            case "3":
+                mostrarStands();
+                break;
+            case "4":
+                reservar(false);
+                break;
+            case "5":
+                sistema.bloquear(leerTexto("Identificador del stand: "));
+                break;
+            case "6":
+                sistema.desbloquear(leerTexto("Identificador del stand: "));
+                break;
+            case "7":
+                reservar(true);
+                break;
+            case "8":
+                registrarPagoPersistido();
+                break;
+            case "9":
+                mostrarNotificaciones();
+                break;
+            case "10":
+                menuCrud();
+                break;
+            case "0":
+                return false;
+            default:
+                System.out.println("Opción no válida.");
         }
         return true;
     }
 
     private void menuCrud() {
         while (true) {
-            System.out.println("\n--- Administración de stands, editoriales y reservas ---");
+            System.out.println("\n--- Administración de stands, editoriales, reservas y pagos ---");
             System.out.println("1. Crear registro");
             System.out.println("2. Consultar registros");
             System.out.println("3. Actualizar registro");
@@ -106,9 +130,10 @@ public class Consola {
     }
 
     private String seleccionarEntidad() {
-        System.out.println("1. Stand  2. Editorial  3. Reserva");
+        System.out.println("1. Stand  2. Editorial  3. Reserva  4. Pago");
         String opcion = leerTexto("Entidad: ");
-        if (!"1".equals(opcion) && !"2".equals(opcion) && !"3".equals(opcion)) {
+        if (!"1".equals(opcion) && !"2".equals(opcion)
+                && !"3".equals(opcion) && !"4".equals(opcion)) {
             throw new IllegalArgumentException("Seleccione una entidad válida.");
         }
         return opcion;
@@ -140,7 +165,13 @@ public class Consola {
                 LocalDate liquidacion = leerFecha("Fecha límite liquidación (AAAA-MM-DD): ");
                 crud.crearReserva(new Reserva(stand, editorial, fecha, vence, pronto, liquidacion));
                 break;
-            default: throw new IllegalArgumentException("Entidad no válida.");
+            case "4":
+                crud.registrarPago(leerEntero("ID de reserva: "),
+                        leerDecimal("Importe del pago: "),
+                        leerFecha("Fecha del pago (AAAA-MM-DD): "));
+                break;
+            default:
+                throw new IllegalArgumentException("Entidad no válida.");
         }
         System.out.println("Registro creado en la base de datos.");
     }
@@ -165,7 +196,11 @@ public class Consola {
                             reserva.getEditorial().getNombre(), reserva.getFechaReserva(), reserva.getFechaVencimiento());
                 }
                 break;
-            default: throw new IllegalArgumentException("Entidad no válida.");
+            case "4":
+                consultarPagos();
+                break;
+            default:
+                throw new IllegalArgumentException("Entidad no válida.");
         }
     }
 
@@ -190,7 +225,13 @@ public class Consola {
                         leerFecha("Fecha límite liquidación (AAAA-MM-DD): "));
                 actualizado = crud.actualizarReserva(actualizada);
                 break;
-            default: throw new IllegalArgumentException("Entidad no válida.");
+            case "4":
+                actualizado = crud.actualizarPago(leerEntero("ID de pago: "),
+                        leerDecimal("Nuevo importe: "),
+                        leerFecha("Nueva fecha (AAAA-MM-DD): "));
+                break;
+            default:
+                throw new IllegalArgumentException("Entidad no válida.");
         }
         System.out.println(actualizado ? "Registro actualizado." : "No se encontró el registro.");
     }
@@ -198,26 +239,48 @@ public class Consola {
     private void eliminar(String entidad) {
         boolean eliminado;
         switch (entidad) {
-            case "1": eliminado = crud.eliminarStand(leerTexto("Identificador: ")); break;
-            case "2": eliminado = crud.eliminarEditorial(leerEntero("ID: ")); break;
-            case "3": eliminado = crud.eliminarReserva(leerEntero("ID de reserva: ")); break;
-            default: throw new IllegalArgumentException("Entidad no válida.");
+            case "1":
+                eliminado = crud.eliminarStand(leerTexto("Identificador: "));
+                break;
+            case "2":
+                eliminado = crud.eliminarEditorial(leerEntero("ID: "));
+                break;
+            case "3":
+                eliminado = crud.eliminarReserva(leerEntero("ID de reserva: "));
+                break;
+            case "4":
+                eliminado = crud.eliminarPago(leerEntero("ID de pago: "));
+                break;
+            default:
+                throw new IllegalArgumentException("Entidad no válida.");
         }
         System.out.println(eliminado ? "Registro eliminado." : "No se encontró el registro.");
     }
 
     private Stand buscarStand(List<Stand> stands, String id) {
-        for (Stand stand : stands) if (stand.getIdentificador().equals(id)) return stand;
+        for (Stand stand : stands) {
+            if (stand.getIdentificador().equals(id)) {
+                return stand;
+            }
+        }
         throw new IllegalArgumentException("No existe ese stand en la base de datos.");
     }
 
     private Editorial buscarEditorial(List<Editorial> editoriales, int id) {
-        for (Editorial editorial : editoriales) if (editorial.getId() == id) return editorial;
+        for (Editorial editorial : editoriales) {
+            if (editorial.getId() == id) {
+                return editorial;
+            }
+        }
         throw new IllegalArgumentException("No existe esa editorial en la base de datos.");
     }
 
     private Reserva buscarReserva(List<Reserva> reservas, int id) {
-        for (Reserva reserva : reservas) if (reserva.getId() == id) return reserva;
+        for (Reserva reserva : reservas) {
+            if (reserva.getId() == id) {
+                return reserva;
+            }
+        }
         throw new IllegalArgumentException("No existe esa reserva en la base de datos.");
     }
 
@@ -280,16 +343,52 @@ public class Consola {
         System.out.println("Reserva creada. Vence: " + reserva.getFechaVencimiento());
     }
 
-    private void registrarPago() {
-        sistema.registrarPago(
-                leerTexto("Identificador del stand: "),
+    private void registrarPagoPersistido() {
+        crud.registrarPago(
+                leerEntero("ID de reserva: "),
                 leerDecimal("Importe: "),
                 leerFecha("Fecha del pago (AAAA-MM-DD): "));
-        System.out.println("Pago registrado correctamente.");
+        System.out.println("Pago registrado en la base de datos.");
+    }
+
+    private void consultarPagos() {
+        System.out.println("1. Todos los pagos  2. Por mes  3. Por reserva");
+        String filtro = leerTexto("Consulta: ");
+        List<Pago> pagos;
+        switch (filtro) {
+            case "1":
+                pagos = crud.listarPagos();
+                break;
+            case "2":
+                try {
+                    pagos = crud.listarPagosDeMes(
+                            YearMonth.parse(leerTexto("Mes (AAAA-MM): ")));
+                } catch (DateTimeParseException error) {
+                    throw new IllegalArgumentException("El mes debe tener formato AAAA-MM.");
+                }
+                break;
+            case "3":
+                pagos = crud.listarPagosDeReserva(leerEntero("ID de reserva: "));
+                break;
+            default:
+                throw new IllegalArgumentException("Seleccione un filtro válido.");
+        }
+        if (pagos.isEmpty()) {
+            System.out.println("No hay pagos para mostrar.");
+            return;
+        }
+        for (Pago pago : pagos) {
+            mostrarPago(pago);
+        }
+    }
+
+    private void mostrarPago(Pago pago) {
+        System.out.printf("Pago %d | Reserva %d | $%s | %s%n",
+                pago.getId(), pago.getReservaId(), pago.getImporte(), pago.getFecha());
     }
 
     private void mostrarNotificaciones() {
-        java.util.List<Notificacion> notificaciones = sistema.revisarNotificaciones(LocalDate.now());
+        List<Notificacion> notificaciones = sistema.revisarNotificaciones(LocalDate.now());
         if (notificaciones.isEmpty()) {
             System.out.println("No hay notificaciones nuevas.");
             return;
@@ -302,7 +401,7 @@ public class Consola {
     private String leerTexto(String mensaje) {
         System.out.print(mensaje);
         String valor = entrada.nextLine().trim();
-        if (valor.trim().isEmpty()) {
+        if (valor.isEmpty()) {
             throw new IllegalArgumentException("El valor es obligatorio.");
         }
         return valor;

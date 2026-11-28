@@ -99,10 +99,10 @@ public class SistemaFiley {
     }
 
     public Collection<Stand> getStands() {
-        return new ArrayList<Stand>(stands.values());
+        return new ArrayList<>(stands.values());
     }
 
     public List<Reserva> getReservas() {
-        return new ArrayList<Reserva>(reservas);
+        return new ArrayList<>(reservas);
     }
 }

@@ -1,4 +1,4 @@
-# PD4
+# PD6
 
 Aplicación de consola en Java para administrar stands de la Feria Internacional de la Lectura Yucatán (FILEY). Permite configurar costos y plazos, registrar espacios, reservarlos para editoriales, controlar pagos y consultar notificaciones.
 
@@ -99,17 +99,17 @@ El modelo representa conceptos y reglas del dominio FILEY, mientras la interfaz 
 | `VistaListas` | Mostrar en consola el estado de conexión y las listas leídas. |
 | `ConexionBD` | Abrir la conexión JDBC con H2 en memoria. |
 | `InicializadorBD` | Crear las tablas y cargar datos de ejemplo para la demostración. |
-| `InsertQuery` | Ejecutar los `INSERT` para stands, editoriales y reservas. |
-| `ReadQuery` | Recibir la conexión JDBC y ejecutar los `SELECT` de stands, editoriales y reservas. |
-| `UpdateQuery` | Ejecutar los `UPDATE` de stands, editoriales y reservas. |
-| `DeleteQuery` | Ejecutar los `DELETE` de stands, editoriales y reservas. |
+| `InsertQuery` | Ejecutar los `INSERT` para stands, editoriales, reservas y pagos. |
+| `ReadQuery` | Recibir la conexión JDBC y ejecutar los `SELECT` de stands, editoriales, reservas y pagos. |
+| `UpdateQuery` | Ejecutar los `UPDATE` de stands, editoriales, reservas y pagos. |
+| `DeleteQuery` | Ejecutar los `DELETE` de stands, editoriales, reservas y pagos. |
 | `DataAccessException` | Informar errores de consulta JDBC sin propagarlos como `SQLException` al controlador. |
 | `DatabaseConnectionException` | Informar errores al abrir o cerrar la conexión. |
 | `DatabaseInitializationException` | Informar errores al crear tablas o cargar datos iniciales. |
 | `Stand` | Representar un espacio, calcular área y precio y controlar sus cambios de estado. |
 | `Reserva` | Asociar stand y editorial, calcular fechas límite, pagos, descuento, saldo y porcentaje pagado. |
 | `Editorial` | Representar el nombre y contacto de la editorial. |
-| `Pago` | Representar el importe y la fecha de un pago. |
+| `Pago` | Representar el ID, la reserva asociada, el importe y la fecha de un pago. |
 | `Configuracion` | Mantener y validar costos, plazos y porcentajes del sistema. |
 | `ServicioNotificaciones` | Detectar vencimientos próximos y evitar notificar dos veces el mismo evento. |
 | `Notificacion` | Representar una notificación con clave, mensaje y fecha. |
@@ -117,52 +117,22 @@ El modelo representa conceptos y reglas del dominio FILEY, mientras la interfaz 
 
 ## Diagrama de clases
 
+Diagrama de clases y flujo de conexión para las entidades y las operaciones JDBC:
 
-![Diagrama de clases](docs/DiagramaClasesPD4.png)
-
-Flujo de conexión y separación de responsabilidades para las operaciones JDBC disponibles desde el menú:
-
-```mermaid
-classDiagram
-    class Main
-    class ConexionBD
-    class Consola
-    class ControladorCRUD
-    class ControladorLecturas
-    class InsertQuery
-    class ReadQuery
-    class UpdateQuery
-    class DeleteQuery
-    class InicializadorBD
-    class VistaListas
-    Main --> ConexionBD : abre y mantiene
-    Main --> InicializadorBD : prepara esquema
-    Main --> Consola : inicia con controladores
-    Main --> ControladorCRUD
-    Main --> ControladorLecturas
-    Consola --> ControladorCRUD : CRUD interactivo
-    ControladorCRUD --> InsertQuery
-    ControladorCRUD --> ReadQuery
-    ControladorCRUD --> UpdateQuery
-    ControladorCRUD --> DeleteQuery
-    ControladorLecturas --> ReadQuery
-    ControladorLecturas --> VistaListas
-    InsertQuery --> ConexionBD : usa Connection
-    ReadQuery --> ConexionBD : usa Connection
-    UpdateQuery --> ConexionBD : usa Connection
-    DeleteQuery --> ConexionBD : usa Connection
-```
+![Diagrama de clases PD6](<docs/diagrama%20de%20clases%20PD6drawio.png>)
 
 Los requisitos funcionales y no funcionales completos están en [`requisitos.md`](requisitos.md).
 
 ## Diagrama de Entidad-Relación
 
-![Diagrama entidad-relación](docs/Diagrama-Entidad-Relacion.drawio.png)
+![Diagrama entidad-relación PD6](<docs/diagrama-entidad-relacion%20PNG.drawio.png>)
+
+Cada pago referencia una reserva; para conservar el historial, primero se eliminan sus pagos y después la reserva.
 
 
 ## Video de evidencia
 
-[Ver video de evidencia](https://drive.google.com/file/d/1j-tsnD6yxnt3t0eF8tWwBzfQj3z_CElO/view)
+[Ver video de evidencia](https://drive.google.com/file/d/1_hNN-n6deGJAIPNrcHU85GveHPRoGHDb/view?usp=sharing)
 
 ## Compilar y ejecutar
 
@@ -175,9 +145,9 @@ mvn compile exec:java
 ```
 
 
-Al iniciar, `Main` se conecta a una base H2 temporal, prepara tablas y datos de demostración, y muestra las listas de stands, editoriales y reservas mediante consultas JDBC. Después inicia el menú de consola.
+Al iniciar, `Main` se conecta a una base H2 temporal, prepara tablas y datos de demostración, y muestra las listas de stands, editoriales, reservas y pagos mediante consultas JDBC. Después inicia el menú de consola.
 
-La base H2 vive en memoria y se elimina al cerrar la aplicación. Al iniciar, se cargan datos de ejemplo. La conexión permanece abierta mientras se usa el menú. La opción **10. CRUD de base de datos** ejecuta operaciones JDBC persistidas durante esa ejecución; las opciones originales de administración y pagos siguen trabajando con el modelo de negocio en memoria.
+La base H2 vive en memoria y se elimina al cerrar la aplicación. Al iniciar, se cargan datos de ejemplo. La conexión permanece abierta mientras se usa el menú. La opción **10. CRUD de base de datos** ejecuta operaciones JDBC durante esa ejecución. El registro de pagos de las opciones 8 y 10 se guarda en `PAGO` y se asocia por ID a una reserva existente. Las opciones de configuración y administración del flujo original siguen trabajando con el modelo de negocio en memoria.
 
 `ConexionBD` abre la conexión. `Main` construye los controladores CRUD y de lecturas y conserva la sesión hasta salir. Cada clase de acceso a datos recibe esa conexión y concentra un tipo de operación: `InsertQuery` (`INSERT`), `ReadQuery` (`SELECT`), `UpdateQuery` (`UPDATE`) y `DeleteQuery` (`DELETE`). `ControladorCRUD` coordina estas clases; la consola solicita los datos y presenta los resultados.
 
@@ -189,9 +159,16 @@ En la opción 10 se elige operación y entidad. Las tablas se separan por tipo d
 |---|---|---|---|---|
 | `STAND` | Identificador, dimensiones, precio y estado inicial disponible | Lista de stands | Estado | Por identificador |
 | `EDITORIAL` | Nombre y contacto; el sistema asigna el siguiente ID | Lista de editoriales | Nombre y contacto | Por ID |
-| `RESERVA` | Stand existente, editorial existente y fechas; el sistema asigna el siguiente ID | Lista con stand y editorial asociados | Fechas de la reserva | Por ID; al eliminarla, el stand queda disponible |
+| `RESERVA` | Stand existente, editorial existente y fechas; el sistema asigna el siguiente ID | Lista con stand y editorial asociados | Fechas de la reserva | Por ID, solo cuando no tiene pagos; al eliminarla, el stand queda disponible |
+| `PAGO` | Reserva existente, importe y fecha; el sistema asigna el siguiente ID | Lista completa, por mes calendario o por ID de reserva | Importe y fecha, conservando la reserva | Por ID |
 
-Las claves foráneas impiden eliminar un stand o editorial que todavía esté referenciado por una reserva. Para eliminar esos registros, primero se elimina la reserva. Al crear una reserva, el estado del stand cambia a `RESERVADO`.
+Las claves foráneas impiden eliminar un stand o editorial que todavía esté referenciado por una reserva, y una reserva que conserve pagos asociados. Para eliminar esos registros, primero se eliminan los pagos y después la reserva. Al crear una reserva, el estado del stand cambia a `RESERVADO`.
+
+### Registro y consulta de pagos
+
+Cada pago guarda su importe y fecha, y referencia una reserva mediante `reserva_id`. El controlador valida que la reserva exista, que el importe sea positivo, que la suma no exceda el precio del stand y que la fecha esté entre la fecha de reserva y la fecha límite de liquidación, incluyéndola. Los pagos se consultan por mes con un intervalo desde el primer día del mes hasta el primer día del mes siguiente, y también por reserva.
+
+Las operaciones se distribuyen por tipo: `InsertQuery` crea, `ReadQuery` lista y filtra, `UpdateQuery` modifica importe y fecha, y `DeleteQuery` elimina pagos. `ControladorCRUD` valida las reglas y coordina esas clases; `Consola` recopila los datos y presenta resultados.
 
 El menú está escrito con estructuras básicas de Java: `if`, `switch`, ciclos `while` y `for`, y métodos pequeños para cada operación. `ControladorCRUD` coordina las consultas y la consola lee los datos y muestra el resultado.
 

@@ -24,12 +24,10 @@ public class Main {
             Connection conexion = sesion.conectar();
             vista.mostrarConexion(sesion.getUrl());
 
-            InicializadorBD inicializador = new InicializadorBD();
-            inicializador.crearTablasYDatos(conexion);
+            new InicializadorBD().crearTablasYDatos(conexion);
 
             ReadQuery readQuery = new ReadQuery(conexion);
-            ControladorLecturas controlador = new ControladorLecturas(readQuery, vista);
-            controlador.mostrarListas();
+            new ControladorLecturas(readQuery, vista).mostrarListas();
             ControladorCRUD crud = new ControladorCRUD(
                     new InsertQuery(conexion), readQuery,
                     new UpdateQuery(conexion), new DeleteQuery(conexion));

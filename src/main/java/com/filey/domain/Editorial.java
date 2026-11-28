@@ -1,9 +1,9 @@
 package com.filey.domain;
 
 public class Editorial {
-    private int id;
-    private String nombre;
-    private String contacto;
+    private final int id;
+    private final String nombre;
+    private final String contacto;
 
     public Editorial(String nombre, String contacto) {
         this(0, nombre, contacto);
@@ -21,7 +21,15 @@ public class Editorial {
         this.contacto = contacto.trim();
     }
 
-    public int getId() { return id; }
-    public String getNombre() { return nombre; }
-    public String getContacto() { return contacto; }
+    public int getId() {
+        return id;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public String getContacto() {
+        return contacto;
+    }
 }

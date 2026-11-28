@@ -1,6 +1,7 @@
 package com.filey.ui;
 
 import com.filey.domain.Editorial;
+import com.filey.domain.Pago;
 import com.filey.domain.Reserva;
 import com.filey.domain.Stand;
 import java.util.List;
@@ -14,7 +15,7 @@ public class VistaListas {
         System.out.println("\n--- Tabla STAND ---");
         for (Stand stand : stands) {
             System.out.println(stand.getIdentificador() + " | " + stand.getEstado()
-                    + " | " + stand.metrosCuadrados() + " m2 | $" + stand.getPrecio());
+                    + " | " + stand.metrosCuadrados() + " m² | $" + stand.getPrecio());
         }
     }
 
@@ -33,6 +34,14 @@ public class VistaListas {
                     + " | Editorial: " + reserva.getEditorial().getNombre()
                     + " | Fecha: " + reserva.getFechaReserva()
                     + " | Vence: " + reserva.getFechaVencimiento());
+        }
+    }
+
+    public void mostrarPagos(List<Pago> pagos) {
+        System.out.println("\n--- Tabla PAGO ---");
+        for (Pago pago : pagos) {
+            System.out.println(pago.getId() + " | Reserva: " + pago.getReservaId()
+                    + " | $" + pago.getImporte() + " | " + pago.getFecha());
         }
     }
 

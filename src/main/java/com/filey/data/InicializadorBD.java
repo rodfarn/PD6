@@ -1,12 +1,13 @@
 package com.filey.data;
 
 import com.filey.exception.DatabaseInitializationException;
+import java.math.BigDecimal;
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
-import java.math.BigDecimal;
 
 public class InicializadorBD {
     public void crearTablasYDatos(Connection conexion) {
@@ -34,13 +35,19 @@ public class InicializadorBD {
                 + "fecha_limite_liquidacion DATE NOT NULL, "
                 + "FOREIGN KEY (stand_id) REFERENCES STAND(identificador), "
                 + "FOREIGN KEY (editorial_id) REFERENCES EDITORIAL(id))";
+        String tablaPago = "CREATE TABLE IF NOT EXISTS PAGO ("
+                + "id INTEGER PRIMARY KEY, reserva_id INTEGER NOT NULL, "
+                + "importe DECIMAL(10,2) NOT NULL CHECK (importe > 0), fecha DATE NOT NULL, "
+                + "FOREIGN KEY (reserva_id) REFERENCES RESERVA(id))";
 
         ejecutar(conexion, tablaEditorial);
         ejecutar(conexion, tablaStand);
         ejecutar(conexion, tablaReserva);
+        ejecutar(conexion, tablaPago);
     }
 
     private void insertarDatosDeEjemplo(Connection conexion) throws SQLException {
+        ejecutar(conexion, "DELETE FROM PAGO");
         ejecutar(conexion, "DELETE FROM RESERVA");
         ejecutar(conexion, "DELETE FROM STAND");
         ejecutar(conexion, "DELETE FROM EDITORIAL");
@@ -75,10 +82,10 @@ public class InicializadorBD {
             consulta.setInt(1, 1);
             consulta.setString(2, "A-01");
             consulta.setInt(3, 1);
-            consulta.setDate(4, java.sql.Date.valueOf(fechaReserva));
-            consulta.setDate(5, java.sql.Date.valueOf(fechaReserva.plusDays(15)));
-            consulta.setDate(6, java.sql.Date.valueOf(fechaReserva.plusDays(7)));
-            consulta.setDate(7, java.sql.Date.valueOf(fechaReserva.plusDays(60)));
+            consulta.setDate(4, Date.valueOf(fechaReserva));
+            consulta.setDate(5, Date.valueOf(fechaReserva.plusDays(15)));
+            consulta.setDate(6, Date.valueOf(fechaReserva.plusDays(7)));
+            consulta.setDate(7, Date.valueOf(fechaReserva.plusDays(60)));
             consulta.executeUpdate();
         }
     }

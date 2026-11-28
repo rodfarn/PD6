@@ -7,7 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Reserva {
-    private int id;
+    private static final BigDecimal CIEN = new BigDecimal("100");
+
+    private final int id;
     private final Stand stand;
     private final Editorial editorial;
     private final LocalDate fechaReserva;
@@ -21,12 +23,13 @@ public class Reserva {
         if (stand == null || editorial == null || fecha == null || configuracion == null) {
             throw new IllegalArgumentException("Los datos de la reserva son obligatorios.");
         }
+        this.id = 0;
         this.stand = stand;
         this.editorial = editorial;
-        fechaReserva = fecha;
-        fechaVencimiento = fecha.plusDays(configuracion.getDiasVigenciaReserva());
-        fechaLimiteProntoPago = fecha.plusDays(configuracion.getDiasProntoPago());
-        fechaLimiteLiquidacion = fecha.plusDays(configuracion.getDiasMaximosLiquidacion());
+        this.fechaReserva = fecha;
+        this.fechaVencimiento = fecha.plusDays(configuracion.getDiasVigenciaReserva());
+        this.fechaLimiteProntoPago = fecha.plusDays(configuracion.getDiasProntoPago());
+        this.fechaLimiteLiquidacion = fecha.plusDays(configuracion.getDiasMaximosLiquidacion());
     }
 
     public Reserva(
@@ -94,8 +97,8 @@ public class Reserva {
 
     public BigDecimal pagado() {
         BigDecimal totalPagado = BigDecimal.ZERO;
-        for (int i = 0; i < pagos.size(); i++) {
-            totalPagado = totalPagado.add(pagos.get(i).getImporte());
+        for (Pago pago : pagos) {
+            totalPagado = totalPagado.add(pago.getImporte());
         }
         return totalPagado.setScale(2, RoundingMode.HALF_UP);
     }
@@ -106,7 +109,7 @@ public class Reserva {
 
     public BigDecimal porcentajePagado(LocalDate fecha, Configuracion configuracion) {
         return pagado()
-                .multiply(new BigDecimal("100"))
+                .multiply(CIEN)
                 .divide(total(fecha, configuracion), 2, RoundingMode.HALF_UP);
     }
 
@@ -144,6 +147,6 @@ public class Reserva {
     }
 
     public List<Pago> getPagos() {
-        return new ArrayList<Pago>(pagos);
+        return new ArrayList<>(pagos);
     }
 }

@@ -7,9 +7,7 @@ public class ControladorLecturas {
     private final ReadQuery readQuery;
     private final VistaListas vista;
 
-    public ControladorLecturas(
-            ReadQuery readQuery,
-            VistaListas vista) {
+    public ControladorLecturas(ReadQuery readQuery, VistaListas vista) {
         this.readQuery = readQuery;
         this.vista = vista;
     }
@@ -18,5 +16,6 @@ public class ControladorLecturas {
         vista.mostrarStands(readQuery.listarStands());
         vista.mostrarEditoriales(readQuery.listarEditoriales());
         vista.mostrarReservas(readQuery.listarReservas());
+        vista.mostrarPagos(readQuery.listarPagos());
     }
 }

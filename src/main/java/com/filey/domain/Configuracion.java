@@ -4,13 +4,15 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 public class Configuracion {
-    private BigDecimal precioPorMetroCuadrado = dinero("1500");
+    private static final BigDecimal CIEN = new BigDecimal("100");
+
+    private BigDecimal precioPorMetroCuadrado = dosDecimales("1500");
     private int diasVigenciaReserva = 15;
     private int diasMaximosLiquidacion = 60;
     private int diasProntoPago = 7;
     private int diasAnticipacionNotificacion = 3;
-    private BigDecimal porcentajeMinimoOcupado = porcentaje("50");
-    private BigDecimal porcentajeDescuentoProntoPago = porcentaje("10");
+    private BigDecimal porcentajeMinimoOcupado = dosDecimales("50");
+    private BigDecimal porcentajeDescuentoProntoPago = dosDecimales("10");
 
     public void actualizar(
             BigDecimal precio,
@@ -34,13 +36,13 @@ public class Configuracion {
                     "El plazo de liquidación debe cubrir la vigencia de la reserva.");
         }
 
-        precioPorMetroCuadrado = precio.setScale(2, RoundingMode.HALF_UP);
+        precioPorMetroCuadrado = dosDecimales(precio);
         diasVigenciaReserva = vigencia;
         diasMaximosLiquidacion = liquidacion;
         diasProntoPago = prontoPago;
         diasAnticipacionNotificacion = anticipacion;
-        porcentajeMinimoOcupado = minimo.setScale(2, RoundingMode.HALF_UP);
-        porcentajeDescuentoProntoPago = descuento.setScale(2, RoundingMode.HALF_UP);
+        porcentajeMinimoOcupado = dosDecimales(minimo);
+        porcentajeDescuentoProntoPago = dosDecimales(descuento);
     }
 
     private static void validarPositivo(BigDecimal valor, String nombre) {
@@ -56,17 +58,17 @@ public class Configuracion {
     }
 
     private static void validarPorcentaje(BigDecimal valor, String nombre) {
-        if (valor == null || valor.signum() < 0 || valor.compareTo(porcentaje("100")) > 0) {
+        if (valor == null || valor.signum() < 0 || valor.compareTo(CIEN) > 0) {
             throw new IllegalArgumentException(nombre + " debe estar entre 0 y 100.");
         }
     }
 
-    private static BigDecimal dinero(String valor) {
-        return new BigDecimal(valor).setScale(2, RoundingMode.HALF_UP);
+    private static BigDecimal dosDecimales(String valor) {
+        return dosDecimales(new BigDecimal(valor));
     }
 
-    private static BigDecimal porcentaje(String valor) {
-        return new BigDecimal(valor).setScale(2, RoundingMode.HALF_UP);
+    private static BigDecimal dosDecimales(BigDecimal valor) {
+        return valor.setScale(2, RoundingMode.HALF_UP);
     }
 
     public BigDecimal getPrecioPorMetroCuadrado() {

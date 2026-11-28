@@ -24,6 +24,14 @@ public class DeleteQuery {
                 "No se pudo eliminar la reserva.");
     }
 
+    public boolean eliminarPago(int id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("El identificador del pago debe ser positivo.");
+        }
+        return eliminar("DELETE FROM PAGO WHERE id = ?", id,
+                "No se pudo eliminar el pago.");
+    }
+
     public boolean eliminarStand(String identificador) {
         if (identificador == null || identificador.trim().isEmpty()) {
             throw new IllegalArgumentException("El identificador del stand es obligatorio.");
